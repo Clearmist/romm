@@ -186,6 +186,7 @@
 #     # Other media assets (might be used in the future)
 #     - marquee  # Custom marquee
 #   # Auto-export metadata files after scan completes
+#   # A ROM with "Exclude from game list exports" set is hidden in gamelist.xml and left out of metadata.pegasus.txt
 #   gamelist:
 #     export: false # Whether to export gamelist.xml for ES-DE/Batocera/RetroBAT (merged into an existing file)
 #     media:

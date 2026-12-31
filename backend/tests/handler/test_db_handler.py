@@ -29,6 +29,8 @@ from handler.database import (
     db_user_handler,
 )
 from handler.database.base_handler import sync_session
+from handler.scan.merge import seed_rom_attrs
+from handler.scan.sources import ScanType
 from models.assets import Save, Screenshot, State
 from models.platform import Platform
 from models.rom import HAS_FILE_ON_DISK_FILTERS, Rom
@@ -1598,3 +1600,16 @@ def test_has_file_on_disk_filters_drop_roms_without_a_file(
 
     assert rom.id in ids
     assert without_file.id not in ids
+
+
+def test_a_rescan_keeps_the_export_flag(rom: Rom, platform: Platform):
+    db_rom_handler.update_rom(rom.id, {"exclude_from_export": True})
+    stored = db_rom_handler.get_rom(rom.id)
+    assert stored is not None
+
+    fs_rom: Any = {"fs_name": stored.fs_name, "files": []}
+    attrs = seed_rom_attrs(ScanType.COMPLETE, platform, stored, fs_rom, False)
+    rescanned = db_rom_handler.add_rom(Rom(**attrs))  # noqa: TID251
+
+    assert rescanned.id == rom.id
+    assert rescanned.exclude_from_export is True

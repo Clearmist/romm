@@ -16,6 +16,8 @@
   "selection-deselect-all": "Снять выбор со всех",
   "selection-download": "Скачать",
   "selection-download-many": "Скачивание {n} игр…",
+  "selection-export-exclude-success": "Исключено из экспорта списков игр: {n}",
+  "selection-export-include-success": "Включено в экспорт списков игр: {n}",
   "selection-favorite": "Добавить в избранное",
   "selection-favorite-fail": "Не удалось обновить избранное",
   "selection-favorite-success": "{n} добавлено в избранное",

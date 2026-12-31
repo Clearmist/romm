@@ -16,6 +16,8 @@
   "selection-deselect-all": "Alle abwählen",
   "selection-download": "Herunterladen",
   "selection-download-many": "{n} Spiele werden heruntergeladen…",
+  "selection-export-exclude-success": "{n} von Spielelisten-Exporten ausgeschlossen",
+  "selection-export-include-success": "{n} in Spielelisten-Exporte eingeschlossen",
   "selection-favorite": "Zu Favoriten hinzufügen",
   "selection-favorite-fail": "Favoriten konnten nicht aktualisiert werden",
   "selection-favorite-success": "{n} zu Favoriten hinzugefügt",

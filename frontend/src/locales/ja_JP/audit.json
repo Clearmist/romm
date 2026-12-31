@@ -87,6 +87,7 @@
   "field-description": "説明",
   "field-email": "メール",
   "field-enabled": "有効",
+  "field-export": "エクスポート",
   "field-fs-name": "ファイル名",
   "field-is-public": "公開設定",
   "field-locks": "ロックされた項目",

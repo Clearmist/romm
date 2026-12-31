@@ -16,6 +16,8 @@
   "selection-deselect-all": "Kijelölés megszüntetése",
   "selection-download": "Letöltés",
   "selection-download-many": "{n} játék letöltése folyamatban…",
+  "selection-export-exclude-success": "{n} játék kizárva a játéklista-exportokból",
+  "selection-export-include-success": "{n} játék felvéve a játéklista-exportokba",
   "selection-favorite": "Hozzáadás a kedvencekhez",
   "selection-favorite-fail": "A kedvencek frissítése sikertelen",
   "selection-favorite-success": "{n} hozzáadva a kedvencekhez",

@@ -87,6 +87,7 @@
   "field-description": "描述",
   "field-email": "电子邮件",
   "field-enabled": "已启用",
+  "field-export": "导出",
   "field-fs-name": "文件名称",
   "field-is-public": "可见性",
   "field-locks": "锁定的字段",

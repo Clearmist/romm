@@ -200,6 +200,7 @@ export function detailedRomFixture(
     download_formats: [],
     resolved_artwork: [],
     locked_fields: [],
+    exclude_from_export: false,
     ...overrides,
   };
 }

@@ -87,6 +87,7 @@
   "field-description": "popis",
   "field-email": "e-mail",
   "field-enabled": "povoleno",
+  "field-export": "export",
   "field-fs-name": "název souboru",
   "field-is-public": "viditelnost",
   "field-locks": "zamčená pole",

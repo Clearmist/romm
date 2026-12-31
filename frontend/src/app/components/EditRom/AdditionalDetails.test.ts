@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import SettingsToggleRow from "@/app/components/Settings/SettingsToggleRow.vue";
 import type { UpdateRom } from "@/app/services/api/rom";
 import { romFixture } from "@/app/utils/rom.fixtures";
 import AdditionalDetails from "./AdditionalDetails.vue";
@@ -62,4 +63,36 @@ describe("AdditionalDetails alternative titles", () => {
       manual_metadata: { alternative_names: [] },
     });
   });
+});
+
+describe("AdditionalDetails export toggle", () => {
+  it("excludes the rom from exports", async () => {
+    const wrapper = mountDetails({
+      ...romFixture({}),
+      exclude_from_export: false,
+    });
+
+    await wrapper.getComponent(SettingsToggleRow).trigger("click");
+
+    expect(wrapper.emitted("update:rom")?.[0]?.[0]).toMatchObject({
+      exclude_from_export: true,
+    });
+  });
+
+  it("is disabled until the stored value is known", () => {
+    const wrapper = mountDetails(romFixture({}));
+
+    expect(wrapper.getComponent(SettingsToggleRow).props("disabled")).toBe(
+      true,
+    );
+  });
+
+  it.each(["is_physical", "is_metadata_only"] as const)(
+    "is absent when %s",
+    (flag) => {
+      const wrapper = mountDetails(romFixture({ [flag]: true }));
+
+      expect(wrapper.findComponent(SettingsToggleRow).exists()).toBe(false);
+    },
+  );
 });

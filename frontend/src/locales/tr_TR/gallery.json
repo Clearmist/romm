@@ -16,6 +16,8 @@
   "selection-deselect-all": "Tümünün seçimini kaldır",
   "selection-download": "İndir",
   "selection-download-many": "{n} oyun indiriliyor…",
+  "selection-export-exclude-success": "{n} oyun, oyun listesi dışa aktarımlarından hariç tutuldu",
+  "selection-export-include-success": "{n} oyun, oyun listesi dışa aktarımlarına dahil edildi",
   "selection-favorite": "Favorilere ekle",
   "selection-favorite-fail": "Favoriler güncellenemedi",
   "selection-favorite-success": "{n} favorilere eklendi",

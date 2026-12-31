@@ -952,6 +952,8 @@ class DetailedRomSchema(RomSchema):
     """The art and videos the details view shows, in display order: the cover, each provider slot's winning file, then library files."""
     locked_fields: list[LockableField]
     """The fields the user locked, which scans and rematches leave unchanged."""
+    exclude_from_export: bool
+    """True when gamelist.xml exports mark the rom as hidden and Pegasus exports leave it out."""
 
     @field_validator("locked_fields", mode="before")
     def known_locks(cls, v: object) -> list[str]:

@@ -87,6 +87,7 @@
   "field-description": "descriere",
   "field-email": "email",
   "field-enabled": "activat",
+  "field-export": "export",
   "field-fs-name": "nume fișier",
   "field-is-public": "vizibilitate",
   "field-locks": "câmpuri blocate",

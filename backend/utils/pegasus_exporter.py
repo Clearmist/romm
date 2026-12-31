@@ -504,7 +504,8 @@ class PegasusExporter:
         """Build the metadata file, optionally copying media under ``platform_dir``.
 
         Entries in ``existing`` keep whatever RomM does not emit itself, and
-        entries with no ROM in the database are carried over untouched.
+        entries with no ROM in the database are carried over untouched. A ROM
+        excluded from exports loses its entry.
         """
         platform = db_platform_handler.get_platform(platform_id)
         if not platform:
@@ -541,7 +542,12 @@ class PegasusExporter:
         lines.append("")
 
         game_count = 0
+        excluded_roms: list[Rom] = []
         for rom in roms:
+            if rom.exclude_from_export:
+                excluded_roms.append(rom)
+                continue
+
             exported_assets: dict[str, str] = {}
             rel_folder = rel_platform_folder(rom.fs_path, platform_fs_path)
 
@@ -599,6 +605,15 @@ class PegasusExporter:
                 lines.append("")
             lines.extend(entry_lines)
             game_count += 1
+
+        # Last so a block shared with an exported ROM is merged into that one.
+        for rom in excluded_roms:
+            rel_folder = rel_platform_folder(rom.fs_path, platform_fs_path)
+            unmatched_games.pop(game_index_by_rom_id.get(rom.id, -1), None)
+            unmatched_games.pop(
+                game_index_by_path.get(join_rel_path(rel_folder, rom.fs_name), -1),
+                None,
+            )
 
         for block in [*unmatched_games.values(), *existing.tail]:
             lines.append("")

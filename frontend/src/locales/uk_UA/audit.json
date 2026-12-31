@@ -87,6 +87,7 @@
   "field-description": "опис",
   "field-email": "електронна пошта",
   "field-enabled": "увімкнено",
+  "field-export": "експорт",
   "field-fs-name": "назва файла",
   "field-is-public": "видимість",
   "field-locks": "заблоковані поля",

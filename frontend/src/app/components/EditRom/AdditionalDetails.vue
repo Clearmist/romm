@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // AdditionalDetails (v2): manual metadata overrides for the edit-ROM
-// dialog.
+// dialog, plus the export toggle.
 //
-// All writes go through `manual_metadata`: the backend layer where
+// The metadata fields write to `manual_metadata`: the backend layer where
 // admins override automatic scraper output. Emitting `update:rom` with
 // the merged shape keeps the parent in charge of when to actually
 // commit (Save button on EditRomDialog).
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import SettingsToggleRow from "@/app/components/Settings/SettingsToggleRow.vue";
 import type { UpdateRom } from "@/app/services/api/rom";
 import { RELEASE_TYPES, releaseTypeLabel } from "@/app/utils/releaseTypes";
 import { RComboboxField, RDateField, RSelect, RTextField } from "@/lib";
@@ -206,6 +207,20 @@ function updateManualMetadata(
           )
       "
     />
+    <div
+      v-if="!rom.is_physical && !rom.is_metadata_only"
+      class="r-additional__export"
+    >
+      <SettingsToggleRow
+        :model-value="rom.exclude_from_export ?? false"
+        :title="t('rom.exclude-from-export')"
+        :description="t('rom.exclude-from-export-hint')"
+        :disabled="rom.exclude_from_export === undefined"
+        @update:model-value="
+          (v) => emit('update:rom', { ...rom, exclude_from_export: v })
+        "
+      />
+    </div>
   </div>
 </template>
 
@@ -214,5 +229,12 @@ function updateManualMetadata(
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
+}
+
+.r-additional__export {
+  grid-column: 1 / -1;
+}
+.r-additional__export :deep(.r-toggle-row) {
+  border-radius: var(--r-radius-md);
 }
 </style>

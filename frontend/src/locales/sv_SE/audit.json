@@ -87,6 +87,7 @@
   "field-description": "beskrivning",
   "field-email": "e-post",
   "field-enabled": "aktiverad",
+  "field-export": "export",
   "field-fs-name": "filnamn",
   "field-is-public": "synlighet",
   "field-locks": "låsta fält",

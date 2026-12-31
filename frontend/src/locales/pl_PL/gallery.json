@@ -16,6 +16,8 @@
   "selection-deselect-all": "Odznacz wszystkie",
   "selection-download": "Pobierz",
   "selection-download-many": "Pobieranie {n} gier…",
+  "selection-export-exclude-success": "Wykluczono z eksportów list gier: {n}",
+  "selection-export-include-success": "Uwzględniono w eksportach list gier: {n}",
   "selection-favorite": "Dodaj do ulubionych",
   "selection-favorite-fail": "Nie udało się zaktualizować ulubionych",
   "selection-favorite-success": "{n} dodano do ulubionych",

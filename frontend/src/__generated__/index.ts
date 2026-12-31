@@ -254,6 +254,7 @@ export type { RomArchiveMember } from './models/RomArchiveMember';
 export type { RomArtworkSchema } from './models/RomArtworkSchema';
 export type { RomCsdbMetadata } from './models/RomCsdbMetadata';
 export type { RomDemozooMetadata } from './models/RomDemozooMetadata';
+export type { RomExportExclusionUpdate } from './models/RomExportExclusionUpdate';
 export type { RomFileCategory } from './models/RomFileCategory';
 export type { RomFileSchema } from './models/RomFileSchema';
 export type { RomFileUserSchema } from './models/RomFileUserSchema';

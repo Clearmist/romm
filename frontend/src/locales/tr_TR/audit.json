@@ -87,6 +87,7 @@
   "field-description": "açıklama",
   "field-email": "e-posta",
   "field-enabled": "etkin",
+  "field-export": "dışa aktarma",
   "field-fs-name": "dosya adı",
   "field-is-public": "görünürlük",
   "field-locks": "kilitli alanlar",

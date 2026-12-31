@@ -16,6 +16,8 @@
   "selection-deselect-all": "すべての選択を解除",
   "selection-download": "ダウンロード",
   "selection-download-many": "{n}件のゲームをダウンロード中…",
+  "selection-export-exclude-success": "{n}件をゲームリストのエクスポートから除外しました",
+  "selection-export-include-success": "{n}件をゲームリストのエクスポートに含めました",
   "selection-favorite": "お気に入りに追加",
   "selection-favorite-fail": "お気に入りの更新に失敗しました",
   "selection-favorite-success": "{n}件をお気に入りに追加しました",

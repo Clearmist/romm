@@ -16,6 +16,8 @@
   "selection-deselect-all": "Deselectează toate",
   "selection-download": "Descarcă",
   "selection-download-many": "Se descarcă {n} jocuri…",
+  "selection-export-exclude-success": "Excluse din exporturile listelor de jocuri: {n}",
+  "selection-export-include-success": "Incluse în exporturile listelor de jocuri: {n}",
   "selection-favorite": "Adaugă la favorite",
   "selection-favorite-fail": "Actualizarea favoritelor a eșuat",
   "selection-favorite-success": "{n} adăugate la favorite",

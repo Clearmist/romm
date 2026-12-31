@@ -414,5 +414,9 @@ export type DetailedRomSchema = {
      * The fields the user locked, which scans and rematches leave unchanged.
      */
     locked_fields: Array<LockableField>;
+    /**
+     * True when gamelist.xml exports mark the rom as hidden and Pegasus exports leave it out.
+     */
+    exclude_from_export: boolean;
 };
 

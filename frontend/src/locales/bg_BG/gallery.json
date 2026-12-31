@@ -16,6 +16,8 @@
   "selection-deselect-all": "Отмени всички",
   "selection-download": "Свали",
   "selection-download-many": "Сваляне на {n} игри…",
+  "selection-export-exclude-success": "Изключени от експортите на списъци с игри: {n}",
+  "selection-export-include-success": "Включени в експортите на списъци с игри: {n}",
   "selection-favorite": "Добави в любими",
   "selection-favorite-fail": "Неуспешно обновяване на любими",
   "selection-favorite-success": "{n} са добавени в любими",

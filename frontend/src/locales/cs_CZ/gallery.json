@@ -16,6 +16,8 @@
   "selection-deselect-all": "Zrušit výběr všeho",
   "selection-download": "Stáhnout",
   "selection-download-many": "Stahování {n} her…",
+  "selection-export-exclude-success": "Vyloučeno z exportů seznamu her: {n}",
+  "selection-export-include-success": "Zahrnuto do exportů seznamu her: {n}",
   "selection-favorite": "Přidat mezi oblíbené",
   "selection-favorite-fail": "Nepodařilo se aktualizovat oblíbené",
   "selection-favorite-success": "{n} přidáno mezi oblíbené",

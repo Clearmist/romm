@@ -1123,3 +1123,58 @@ def test_a_local_export_points_at_media_folder_files_in_place(
     assert refs["marquee"] == "./logos/Super Mario World (USA).png"
     assert refs["box2d"] == "./covers/Super Mario World (USA).png"
     assert not (platform_dir / "marquees").exists()
+
+
+EXCLUDED_PATH = "./Super Mario World (USA).sfc"
+
+
+def _hidden_values(gamelist: Path) -> list[str | None]:
+    (game,) = fromstring(gamelist.read_text()).findall("game")
+    assert game.findtext("path") == EXCLUDED_PATH
+    return [elem.text for elem in game.findall("hidden")]
+
+
+async def test_excluded_rom_is_hidden_until_the_flag_is_cleared(
+    platform_with_roms, isolated_filesystem
+):
+    platform, (rom,) = platform_with_roms
+    gamelist = _write_gamelist(
+        isolated_filesystem,
+        platform,
+        f"""<gameList><game>
+  <path>{EXCLUDED_PATH}</path>
+  <hidden>false</hidden>
+  <favorite>true</favorite>
+</game></gameList>""",
+    )
+    exporter = GamelistExporter(local_export=True)
+
+    db_rom_handler.update_rom(rom.id, {"exclude_from_export": True})
+    for _ in range(2):
+        assert await exporter.export_platform_to_file(platform.id, request=None)
+        assert _hidden_values(gamelist) == ["true"]
+
+    db_rom_handler.update_rom(rom.id, {"exclude_from_export": False})
+    assert await exporter.export_platform_to_file(platform.id, request=None)
+    assert _hidden_values(gamelist) == []
+    assert fromstring(gamelist.read_text()).findtext("game/favorite") == "true"
+
+
+async def test_a_game_hidden_in_the_frontend_stays_hidden(
+    platform_with_roms, isolated_filesystem
+):
+    platform, (rom,) = platform_with_roms
+    gamelist = _write_gamelist(
+        isolated_filesystem,
+        platform,
+        f"""<gameList><game>
+  <path>{EXCLUDED_PATH}</path>
+  <hidden>true</hidden>
+</game></gameList>""",
+    )
+    exporter = GamelistExporter(local_export=True)
+
+    for excluded in (False, True, False):
+        db_rom_handler.update_rom(rom.id, {"exclude_from_export": excluded})
+        assert await exporter.export_platform_to_file(platform.id, request=None)
+        assert _hidden_values(gamelist) == ["true"]

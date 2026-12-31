@@ -410,6 +410,22 @@ def test_the_rom_user_note_columns_revision_reverses_and_replays():
         assert _schema_of(connection, "rom_user") == before
 
 
+def test_the_exclude_from_export_revision_reverses_and_replays():
+    migration = _load_migration("0180_rom_exclude_from_export.py")
+
+    with sync_engine.begin() as connection:
+        before = _schema_of(connection, "roms")
+        with Operations.context(MigrationContext.configure(connection)):
+            migration.downgrade()
+            assert not has_column(connection, "roms", "exclude_from_export")
+
+            migration.downgrade()
+            migration.upgrade()
+            migration.upgrade()
+
+        assert _schema_of(connection, "roms") == before
+
+
 def test_the_device_capabilities_revision_reverses_and_replays():
     migration = _load_migration("0141_device_capabilities.py")
 

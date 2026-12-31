@@ -16,6 +16,8 @@
   "selection-deselect-all": "Deseleccionar todo",
   "selection-download": "Descargar",
   "selection-download-many": "Descargando {n} juegos…",
+  "selection-export-exclude-success": "Excluidos de las exportaciones de listas de juegos: {n}",
+  "selection-export-include-success": "Incluidos en las exportaciones de listas de juegos: {n}",
   "selection-favorite": "Añadir a favoritos",
   "selection-favorite-fail": "Error al actualizar favoritos",
   "selection-favorite-success": "{n} añadidos a favoritos",

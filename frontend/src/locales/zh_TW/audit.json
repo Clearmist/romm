@@ -87,6 +87,7 @@
   "field-description": "描述",
   "field-email": "電子郵件",
   "field-enabled": "已啟用",
+  "field-export": "匯出",
   "field-fs-name": "檔案名稱",
   "field-is-public": "可見性",
   "field-locks": "鎖定的欄位",

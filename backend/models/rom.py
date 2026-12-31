@@ -1369,6 +1369,8 @@ class Rom(BaseModel):
     upc: Mapped[str | None] = mapped_column(String(length=UPC_MAX_LENGTH), default=None)
     # A game RomM only has metadata for: owned in a store library, or not owned yet.
     is_metadata_only: Mapped[bool] = mapped_column(default=False, nullable=False)
+    # Hidden in gamelist.xml and left out of metadata.pegasus.txt.
+    exclude_from_export: Mapped[bool] = mapped_column(default=False, nullable=False)
 
     platform_id: Mapped[int] = mapped_column(
         ForeignKey("platforms.id", ondelete="CASCADE")

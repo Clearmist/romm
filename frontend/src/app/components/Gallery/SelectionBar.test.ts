@@ -19,8 +19,10 @@ const {
   getCollections,
   removeRomsFromCollection,
   selectAll,
+  setRomsExportExclusion,
   snackbarError,
   snackbarSuccess,
+  snackbarWarning,
   updateUserRomProps,
 } = vi.hoisted(() => ({
   addRomsToCollection: vi.fn(),
@@ -28,8 +30,10 @@ const {
   getCollections: vi.fn(),
   removeRomsFromCollection: vi.fn(),
   selectAll: vi.fn(),
+  setRomsExportExclusion: vi.fn(),
   snackbarError: vi.fn(),
   snackbarSuccess: vi.fn(),
+  snackbarWarning: vi.fn(),
   updateUserRomProps: vi.fn(),
 }));
 
@@ -68,7 +72,7 @@ vi.mock("@/app/services/api/rom", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@/app/services/api/rom")>();
   return {
-    default: { ...actual.default, updateUserRomProps },
+    default: { ...actual.default, setRomsExportExclusion, updateUserRomProps },
   };
 });
 
@@ -76,7 +80,7 @@ vi.mock("@/app/composables/useSnackbar", () => ({
   useSnackbar: () => ({
     success: snackbarSuccess,
     error: snackbarError,
-    warning: vi.fn(),
+    warning: snackbarWarning,
     info: vi.fn(),
   }),
 }));
@@ -366,6 +370,65 @@ describe("SelectionBar bulk status", () => {
     await flushPromises();
     await second.trigger("click");
     expect(updateUserRomProps).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("SelectionBar export exclusion", () => {
+  async function choose(label: string) {
+    const wrapper = mountBar(
+      {},
+      {
+        RMenu: { template: "<div><slot /></div>" },
+        RMenuItem: {
+          emits: ["click"],
+          template:
+            "<button class='item' @click=\"$emit('click')\"><slot /></button>",
+        },
+      },
+    );
+    await wrapper
+      .findAll(".item")
+      .find((item) => item.text() === label)!
+      .trigger("click");
+    await flushPromises();
+  }
+
+  it.each([
+    ["rom.exclude-from-export", true, "exclude"],
+    ["rom.include-in-export", false, "include"],
+  ])("%s covers the whole selection", async (label, excluded, message) => {
+    setRomsExportExclusion.mockResolvedValue({ data: { successful_items: 2 } });
+    select(rom(1), rom(2));
+
+    await choose(label);
+
+    expect(setRomsExportExclusion).toHaveBeenCalledWith({
+      romIds: [1, 2],
+      excluded,
+    });
+    expect(snackbarSuccess).toHaveBeenCalledWith(
+      `gallery.selection-export-${message}-success:{"n":2}`,
+    );
+  });
+
+  it("says when only some games were updated", async () => {
+    setRomsExportExclusion.mockResolvedValue({ data: { successful_items: 1 } });
+    select(rom(1), rom(2));
+
+    await choose("rom.exclude-from-export");
+
+    expect(snackbarWarning).toHaveBeenCalledWith(
+      'gallery.selection-status-partial:{"n":1,"total":2}',
+    );
+  });
+
+  it("reports a failed request", async () => {
+    setRomsExportExclusion.mockRejectedValue(new Error("Forbidden"));
+    select(rom(1));
+
+    await choose("rom.exclude-from-export");
+
+    expect(snackbarError).toHaveBeenCalledWith("rom.update-failed");
   });
 });
 

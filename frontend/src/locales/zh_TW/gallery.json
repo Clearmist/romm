@@ -16,6 +16,8 @@
   "selection-deselect-all": "取消選擇全部",
   "selection-download": "下載",
   "selection-download-many": "正在下載 {n} 個遊戲…",
+  "selection-export-exclude-success": "已從遊戲清單匯出中排除 {n} 個遊戲",
+  "selection-export-include-success": "已將 {n} 個遊戲包含在遊戲清單匯出中",
   "selection-favorite": "加入喜好",
   "selection-favorite-fail": "更新喜好失敗",
   "selection-favorite-success": "已將 {n} 個加入喜好",

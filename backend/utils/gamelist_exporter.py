@@ -75,6 +75,10 @@ def get_media_options_for_export() -> tuple[str, str]:
     return config.GAMELIST_MEDIA_IMAGE, config.GAMELIST_MEDIA_THUMBNAIL
 
 
+# Marks a <hidden> tag RomM wrote so one set in the frontend is never cleared.
+HIDDEN_SOURCE_ATTR: Final = "source"
+HIDDEN_SOURCE: Final = "RomM"
+
 XML_DECLARATION_RE: Final = re.compile(r"^\s*<\?xml\b[^>]*\?>")
 
 
@@ -130,13 +134,35 @@ def parse_existing_gamelist(content: str) -> ExistingGamelist:
     return existing
 
 
+def _is_romm_hidden(elem: Element) -> bool:
+    return elem.tag == "hidden" and elem.get(HIDDEN_SOURCE_ATTR) == HIDDEN_SOURCE
+
+
+def _hidden_by_frontend(game: Element) -> bool:
+    """Whether the entry has a true <hidden> tag that RomM did not write."""
+    return any(
+        child.tag == "hidden"
+        and not _is_romm_hidden(child)
+        and (child.text or "").strip().lower() in ("true", "1")
+        for child in game
+    )
+
+
 def merge_existing_game(game: Element, existing: Element) -> None:
     """Carry attributes and children RomM did not emit over from the old entry."""
+    emitted_hidden = game.find("hidden")
+    if emitted_hidden is not None and _hidden_by_frontend(existing):
+        game.remove(emitted_hidden)
+
     for name, value in existing.attrib.items():
         game.attrib.setdefault(name, value)
 
     emitted_tags = {child.tag for child in game}
-    game.extend(child for child in existing if child.tag not in emitted_tags)
+    game.extend(
+        child
+        for child in existing
+        if child.tag not in emitted_tags and not _is_romm_hidden(child)
+    )
 
 
 class GamelistExporter:
@@ -326,6 +352,11 @@ class GamelistExporter:
             )
             if ref:
                 SubElement(game, tag).text = ref
+
+        if rom.exclude_from_export:
+            hidden = SubElement(game, "hidden")
+            hidden.set(HIDDEN_SOURCE_ATTR, HIDDEN_SOURCE)
+            hidden.text = "true"
 
         # Add scraping info
         scrap = SubElement(game, "scrap")

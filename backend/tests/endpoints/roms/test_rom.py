@@ -1445,6 +1445,24 @@ def test_update_rom_keeps_a_custom_sort_keys_leading_article(
     assert response.json()["name_sort_key"] == "the simpsons"
 
 
+def test_update_rom_sets_and_keeps_the_export_flag(
+    client: TestClient, access_token: str, rom: Rom
+):
+    def update(**data: str) -> bool:
+        response = client.put(
+            f"/api/roms/{rom.id}",
+            headers={"Authorization": f"Bearer {access_token}"},
+            data=data,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        return bool(response.json()["exclude_from_export"])
+
+    assert update(summary="Portals.") is False
+    assert update(exclude_from_export="true") is True
+    assert update(summary="More portals.") is True
+    assert update(exclude_from_export="false") is False
+
+
 def test_update_rom_leaves_unsent_fields_alone(
     client: TestClient, access_token: str, rom: Rom
 ):
@@ -2604,6 +2622,72 @@ class TestRomLocks:
         assert refreshed.url_cover == "https://example.com/cover.png"
         assert refreshed.path_cover_l == "roms/1/1/cover/big.png"
         assert refreshed.locked_fields == ["name", "url_cover"]
+
+
+class TestBulkExportExclusion:
+    @staticmethod
+    def _excluded(*roms: Rom) -> list[bool]:
+        stored = [db_rom_handler.get_rom(rom.id) for rom in roms]
+        return [rom.exclude_from_export for rom in stored if rom is not None]
+
+    def test_sets_and_clears_the_flag_on_the_listed_roms(
+        self, client: TestClient, access_token: str, platform: Platform, rom: Rom
+    ):
+        other = make_rom(platform, "other", exclude_from_export=True)
+        untouched = make_rom(platform, "untouched")
+
+        # One rom per chunk, to cover a selection larger than a batch.
+        with patch("handler.database.roms_handler._ROM_USER_WRITE_BATCH_SIZE", 1):
+            for excluded in (True, False):
+                response = client.post(
+                    "/api/roms/export-exclusion",
+                    headers={"Authorization": f"Bearer {access_token}"},
+                    json={"rom_ids": [rom.id, other.id], "excluded": excluded},
+                )
+                assert response.status_code == status.HTTP_200_OK
+                assert response.json() == {
+                    "successful_items": 2,
+                    "failed_ids": [],
+                    "errors": [],
+                }
+                assert self._excluded(rom, other, untouched) == [
+                    excluded,
+                    excluded,
+                    False,
+                ]
+
+    def test_a_hidden_rom_fails_like_a_missing_one(
+        self,
+        client: TestClient,
+        editor_access_token: str,
+        editor_user: User,
+        platform: Platform,
+        rom: Rom,
+    ):
+        hidden = make_rom(platform, "hidden")
+        hide(PermEntity.ROMS, hidden.id, user_id=editor_user.id)
+        missing_id = hidden.id + 1000
+
+        response = client.post(
+            "/api/roms/export-exclusion",
+            headers={"Authorization": f"Bearer {editor_access_token}"},
+            json={"rom_ids": [rom.id, hidden.id, missing_id], "excluded": True},
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["successful_items"] == 1
+        assert response.json()["failed_ids"] == [hidden.id, missing_id]
+        assert self._excluded(rom, hidden) == [True, False]
+
+    def test_a_viewer_cannot_change_it(
+        self, client: TestClient, viewer_access_token: str, rom: Rom
+    ):
+        response = client.post(
+            "/api/roms/export-exclusion",
+            headers={"Authorization": f"Bearer {viewer_access_token}"},
+            json={"rom_ids": [rom.id], "excluded": True},
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert self._excluded(rom) == [False]
 
 
 class TestBulkRomLocks:

@@ -5,6 +5,7 @@ from fastapi import status
 from fastapi.testclient import TestClient
 from tests.audit_events import recorded_events
 from tests.auth_helpers import bearer
+from tests.factories import make_rom
 
 from config.config_manager import config_manager as cm
 from handler.auth.rom_visibility import UNRESTRICTED
@@ -210,6 +211,23 @@ class TestRomLocks:
         )
 
         assert recorded_events() == []
+
+
+def test_a_bulk_export_exclusion_records_only_the_roms_it_changed(
+    client: TestClient, access_token: str, platform: Platform, rom: Rom
+):
+    excluded = make_rom(platform, "excluded", exclude_from_export=True)
+
+    client.post(
+        "/api/roms/export-exclusion",
+        headers=bearer(access_token),
+        json={"rom_ids": [rom.id, excluded.id], "excluded": True},
+    )
+
+    [event] = recorded_events()
+    assert event.action == "rom.edit"
+    assert event.target_id == str(rom.id)
+    assert event.data == {"changed": ["export"]}
 
 
 class TestCollections:

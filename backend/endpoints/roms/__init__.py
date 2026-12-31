@@ -419,6 +419,8 @@ class RomUpdateForm(BaseModel):
     """Fields to lock on this rom, as a JSON array. An edit also locks each field whose value it changes, unless `unlock_fields` names it."""
     unlock_fields: str | None = None
     """Fields to unlock on this rom, as a JSON array. Other locks stay as they are."""
+    exclude_from_export: bool | None = None
+    """Whether gamelist.xml exports mark the rom as hidden and Pegasus exports leave it out."""
 
 
 MANUAL_METADATA_ADAPTER: Final = TypeAdapter(ManualMetadata)
@@ -456,6 +458,7 @@ _EDIT_AUDIT_FIELDS: Final[dict[str, tuple[str, ...]]] = {
     "cover": ("url_cover", "path_cover_l"),
     "manual": ("url_manual",),
     "locks": ("locked_fields",),
+    "export": ("exclude_from_export",),
 }
 
 
@@ -2794,6 +2797,9 @@ async def update_rom(
         locks.discard(LockableField.COVER)
     cleaned_data["locked_fields"] = sorted(locks)
 
+    if form_data.exclude_from_export is not None:
+        cleaned_data["exclude_from_export"] = form_data.exclude_from_export
+
     if "ra_id" in refetched:
         await fs_resource_handler.store_ra_badges(
             cleaned_data.get("ra_metadata", {}).get("achievements", [])
@@ -3142,6 +3148,47 @@ def update_rom_locks(request: Request, body: RomLocksUpdate) -> BulkOperationRes
         )
     # A hidden rom is reported like a missing one.
     failed_ids = sorted(set(body.rom_ids or []) - set(covered))
+    return {
+        "successful_items": len(covered),
+        "failed_ids": failed_ids,
+        "errors": [f"ROM with ID {id} not found" for id in failed_ids],
+    }
+
+
+class RomExportExclusionUpdate(BaseModel):
+    rom_ids: BulkIds = Field(min_length=1)
+    """The roms covered."""
+    excluded: bool
+    """True excludes the roms from exports, false includes them again."""
+
+
+@protected_route(router.post, "/export-exclusion", [Scope.ROMS_WRITE])
+def update_rom_export_exclusion(
+    request: Request, body: RomExportExclusionUpdate
+) -> BulkOperationResponse:
+    """Exclude the listed roms from game list exports or include them again.
+
+    A gamelist.xml export marks an excluded rom as hidden and a Pegasus export leaves it out.
+    """
+    covered, changed = db_rom_handler.set_exclude_from_export(
+        body.rom_ids,
+        body.excluded,
+        visibility=get_rom_visibility_filter(request),
+    )
+    actor = AuditActor.from_request(request)
+    record_many(
+        [
+            AuditDraft(
+                AuditAction.ROM_EDIT,
+                actor,
+                AuditTarget.of_rom(rom),
+                {"changed": ["export"]},
+            )
+            for rom in changed
+        ]
+    )
+    # A hidden rom is reported like a missing one.
+    failed_ids = sorted(set(body.rom_ids) - set(covered))
     return {
         "successful_items": len(covered),
         "failed_ids": failed_ids,

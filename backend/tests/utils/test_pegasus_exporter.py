@@ -1174,3 +1174,37 @@ file: Disks/Set A/Cosmic Osmo/disk1.2mg
             "Disks/Set A",
             "Disks",
         }
+
+
+async def test_excluded_rom_loses_its_entry(structured_platform: Platform):
+    """Its old block goes too, while the other rom and unknown games stay."""
+    metadata_file = _structured_metadata_file(structured_platform)
+    excluded, kept = db_rom_handler.get_roms_scalar(
+        platform_ids=[structured_platform.id]
+    )
+    db_rom_handler.update_rom(excluded.id, {"exclude_from_export": True})
+    _write_metadata(
+        metadata_file,
+        """collection: Apple IIGS
+shortname: apple-iigs
+
+game: Old USA Title
+file: USA/Zany Golf (USA).2mg
+
+game: Old Set A Title
+file: Disks/Set A/Zany Golf (USA).2mg
+
+game: Unknown To RomM
+file: Homebrew.2mg
+""",
+    )
+
+    exporter = PegasusExporter(local_export=True)
+    assert await exporter.export_platform_to_file(structured_platform.id, request=None)
+
+    content = _read_metadata(metadata_file)
+    games = _parse_pegasus(content)["games"]
+    assert len(games) == 2
+    assert f"x-romm-id: {kept.id}" in content
+    assert f"x-romm-id: {excluded.id}" not in content
+    assert "Homebrew.2mg" in {game["file"] for game in games}

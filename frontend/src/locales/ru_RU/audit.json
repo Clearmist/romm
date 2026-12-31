@@ -87,6 +87,7 @@
   "field-description": "описание",
   "field-email": "электронная почта",
   "field-enabled": "включён",
+  "field-export": "экспорт",
   "field-fs-name": "имя файла",
   "field-is-public": "видимость",
   "field-locks": "заблокированные поля",

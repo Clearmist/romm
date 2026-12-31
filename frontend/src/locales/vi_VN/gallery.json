@@ -16,6 +16,8 @@
   "selection-deselect-all": "Bỏ chọn tất cả",
   "selection-download": "Tải về",
   "selection-download-many": "Đang tải {n} trò…",
+  "selection-export-exclude-success": "Đã loại trừ {n} trò chơi khỏi các bản xuất danh sách trò chơi",
+  "selection-export-include-success": "Đã đưa {n} trò chơi vào các bản xuất danh sách trò chơi",
   "selection-favorite": "Thêm vào yêu thích",
   "selection-favorite-fail": "Cập nhật yêu thích thất bại",
   "selection-favorite-success": "Đã thêm {n} vào yêu thích",

@@ -58,6 +58,15 @@ describe("updateRom", () => {
     expect(fields.get(field)).toBe("1234");
   });
 
+  it("sends the export flag only when it is known", async () => {
+    const known = await sentFields(buildRom({ exclude_from_export: false }));
+    expect(known.get("exclude_from_export")).toBe("false");
+
+    put.mockClear();
+    const unknown = await sentFields(buildRom());
+    expect(unknown.has("exclude_from_export")).toBe(false);
+  });
+
   it.each([
     "igdb_metadata",
     "moby_metadata",

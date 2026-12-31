@@ -87,6 +87,7 @@
   "field-description": "descrizione",
   "field-email": "email",
   "field-enabled": "abilitato",
+  "field-export": "esportazione",
   "field-fs-name": "nome file",
   "field-is-public": "visibilità",
   "field-locks": "campi bloccati",

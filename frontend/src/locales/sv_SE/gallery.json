@@ -16,6 +16,8 @@
   "selection-deselect-all": "Avmarkera alla",
   "selection-download": "Hämta",
   "selection-download-many": "Hämtar {n} spel…",
+  "selection-export-exclude-success": "{n} uteslutna från exporter av spellistor",
+  "selection-export-include-success": "{n} inkluderade i exporter av spellistor",
   "selection-favorite": "Lägg till bland favoriter",
   "selection-favorite-fail": "Kunde inte uppdatera favoriter",
   "selection-favorite-success": "{n} lades till bland favoriter",

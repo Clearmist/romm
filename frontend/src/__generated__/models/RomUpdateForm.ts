@@ -155,5 +155,9 @@ export type RomUpdateForm = {
      * Fields to unlock on this rom, as a JSON array. Other locks stay as they are.
      */
     unlock_fields?: (string | null);
+    /**
+     * Whether gamelist.xml exports mark the rom as hidden and Pegasus exports leave it out.
+     */
+    exclude_from_export?: (boolean | null);
 };
 

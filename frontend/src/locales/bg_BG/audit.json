@@ -87,6 +87,7 @@
   "field-description": "описание",
   "field-email": "имейл",
   "field-enabled": "активиран",
+  "field-export": "експорт",
   "field-fs-name": "име на файл",
   "field-is-public": "видимост",
   "field-locks": "заключени полета",

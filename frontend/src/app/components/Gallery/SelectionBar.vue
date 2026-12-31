@@ -29,7 +29,11 @@
 //     ROM in turn. (Phase-2 follow-up: the dialog will accept arrays
 //     so the user only sees the scan-type picker once for the whole
 //     batch instead of N dialogs.)
-//   * lock fields: emits `showLockFieldsDialog` with the selected ids.
+//   * more actions: a menu since the bar is already as wide as a 320px
+//     phone allows.
+//       - lock fields: emits `showLockFieldsDialog` with the selected ids.
+//       - exclude from / include in exports: one bulk call. Both rows are
+//         always offered because gallery ROMs don't carry the export flag.
 //   * delete: emits `showDeleteRomDialog` with the full selection;
 //     the dialog already paints a per-ROM "remove from disk"
 //     checklist for bulk deletes.
@@ -321,6 +325,38 @@ function bulkLock() {
   emitter?.emit("showLockFieldsDialog", { romIds: selection.ids });
 }
 
+const applyingExport = ref(false);
+
+async function setExportExclusion(excluded: boolean) {
+  const ids = selection.ids;
+  if (ids.length === 0 || applyingExport.value) return;
+  applyingExport.value = true;
+  try {
+    const { data } = await romApi.setRomsExportExclusion({
+      romIds: ids,
+      excluded,
+    });
+    const n = data.successful_items;
+    if (n === 0) {
+      snackbar.error(t("rom.update-failed"));
+    } else if (n < ids.length) {
+      snackbar.warning(
+        t("gallery.selection-status-partial", { n, total: ids.length }),
+      );
+    } else {
+      snackbar.success(
+        excluded
+          ? t("gallery.selection-export-exclude-success", { n })
+          : t("gallery.selection-export-include-success", { n }),
+      );
+    }
+  } catch {
+    snackbar.error(t("rom.update-failed"));
+  } finally {
+    applyingExport.value = false;
+  }
+}
+
 function bulkDelete() {
   if (selection.count === 0) return;
   emitter?.emit("showDeleteRomDialog", selection.roms);
@@ -564,17 +600,36 @@ function clear() {
         </template>
       </RTooltip>
 
-      <RTooltip v-if="canEditRom" :text="t('rom.lock-fields')">
-        <template #activator="{ props: tipProps }">
+      <RMenu v-if="canEditRom" location="top" :offset="8">
+        <template #activator="{ props: activatorProps }">
           <RButton
-            v-bind="tipProps"
-            icon="mdi-lock-outline"
+            v-bind="activatorProps"
+            icon="mdi-dots-horizontal"
             variant="text"
-            :aria-label="t('rom.lock-fields')"
-            @click="bulkLock"
+            :loading="applyingExport"
+            :tooltip="t('rom.more-actions')"
+            :aria-label="t('rom.more-actions')"
           />
         </template>
-      </RTooltip>
+        <RMenuItem icon="mdi-lock-outline" @click="bulkLock">
+          {{ t("rom.lock-fields") }}
+        </RMenuItem>
+        <RDivider />
+        <RMenuItem
+          icon="mdi-playlist-remove"
+          :disabled="applyingExport"
+          @click="setExportExclusion(true)"
+        >
+          {{ t("rom.exclude-from-export") }}
+        </RMenuItem>
+        <RMenuItem
+          icon="mdi-playlist-check"
+          :disabled="applyingExport"
+          @click="setExportExclusion(false)"
+        >
+          {{ t("rom.include-in-export") }}
+        </RMenuItem>
+      </RMenu>
 
       <RTooltip v-if="canDelete" :text="t('gallery.selection-delete')">
         <template #activator="{ props: tipProps }">

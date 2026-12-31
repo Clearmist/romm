@@ -11,6 +11,7 @@ import type {
   MetadataMediaType,
   PhysicalRomCreateForm,
   RecommendedRomSchema,
+  RomExportExclusionUpdate,
   RomLocksScope,
   RomLocksSummary,
   RomLocksUpdate,
@@ -748,6 +749,7 @@ async function bulkDownloadRoms({
 export type UpdateRom = SimpleRom & {
   artwork?: File | undefined;
   manual_metadata?: ManualMetadata | null;
+  exclude_from_export?: boolean;
   raw_metadata?: {
     igdb_metadata?: string;
     moby_metadata?: string;
@@ -807,6 +809,7 @@ async function updateRom({
     ["arcadedb_id", toFormIdValue(rom.arcadedb_id)],
     ["ifdb_id", toFormIdValue(rom.ifdb_id)],
     ["libretro_id", toFormIdValue(rom.libretro_id)],
+    ["exclude_from_export", rom.exclude_from_export],
   ];
 
   if (rom.manual_metadata) {
@@ -1178,6 +1181,18 @@ async function setRomLocks({
   return api.post<BulkOperationResponse>("/roms/locks", payload);
 }
 
+/** Exclude the given ROMs from game list exports or include them again. */
+async function setRomsExportExclusion({
+  romIds,
+  excluded,
+}: {
+  romIds: number[];
+  excluded: boolean;
+}) {
+  const payload: RomExportExclusionUpdate = { rom_ids: romIds, excluded };
+  return api.post<BulkOperationResponse>("/roms/export-exclusion", payload);
+}
+
 // Multi-note management functions
 async function createRomNote({
   romId,
@@ -1302,6 +1317,7 @@ export default {
   deleteRoms,
   getRomLocksSummary,
   setRomLocks,
+  setRomsExportExclusion,
   createRomNote,
   updateRomNote,
   deleteRomNote,

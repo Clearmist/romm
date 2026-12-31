@@ -16,6 +16,8 @@
   "selection-deselect-all": "لغو انتخاب همه",
   "selection-download": "دانلود",
   "selection-download-many": "در حال دانلود {n} بازی…",
+  "selection-export-exclude-success": "{n} بازی از خروجی‌های فهرست بازی مستثنا شد",
+  "selection-export-include-success": "{n} بازی در خروجی‌های فهرست بازی گنجانده شد",
   "selection-favorite": "افزودن به علاقه‌مندی‌ها",
   "selection-favorite-fail": "به‌روزرسانی علاقه‌مندی‌ها ناموفق بود",
   "selection-favorite-success": "{n} مورد به علاقه‌مندی‌ها افزوده شد",

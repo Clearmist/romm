@@ -16,6 +16,8 @@
   "selection-deselect-all": "Скасувати вибір",
   "selection-download": "Завантажити",
   "selection-download-many": "Завантаження ігор: {n}…",
+  "selection-export-exclude-success": "Виключено з експорту списків ігор: {n}",
+  "selection-export-include-success": "Включено до експорту списків ігор: {n}",
   "selection-favorite": "Додати до обраного",
   "selection-favorite-fail": "Не вдалося оновити обране",
   "selection-favorite-success": "Додано до обраного: {n}",

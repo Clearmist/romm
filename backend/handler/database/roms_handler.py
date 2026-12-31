@@ -3238,6 +3238,44 @@ class DBRomsHandler(DBBaseHandler):
         return covered
 
     @begin_session
+    def set_exclude_from_export(
+        self,
+        rom_ids: Sequence[int],
+        excluded: bool,
+        *,
+        visibility: RomVisibilityFilter,
+        session: Session = INJECTED_SESSION,
+    ) -> tuple[list[int], list[RomVisibilityLabel]]:
+        """Exclude the visible roms of `rom_ids` from exports or include them again.
+
+        Returns:
+            The ids of the roms the call covered and the roms it changed.
+        """
+        covered: list[int] = []
+        changed: list[RomVisibilityLabel] = []
+        # Chunked, since PostgreSQL refuses a statement with over 65535 parameters.
+        for chunk in batched(
+            sorted(set(rom_ids)), _ROM_USER_WRITE_BATCH_SIZE, strict=False
+        ):
+            in_chunk = (Rom.id.in_(chunk), *visibility.clauses())
+            covered.extend(session.scalars(select(Rom.id).where(*in_chunk)))
+            rows = session.execute(
+                select(*ROM_VISIBILITY_COLUMNS, Rom.name, Rom.fs_name).where(
+                    *in_chunk, Rom.exclude_from_export.is_not(excluded)
+                )
+            ).all()
+            if not rows:
+                continue
+            changed.extend(RomVisibilityLabel(**row._mapping) for row in rows)
+            session.execute(
+                update(Rom)
+                .where(Rom.id.in_([row.id for row in rows]))
+                .values(exclude_from_export=excluded)
+                .execution_options(synchronize_session=False)
+            )
+        return covered, changed
+
+    @begin_session
     def convert_rom_to_folder(
         self,
         id: int,
